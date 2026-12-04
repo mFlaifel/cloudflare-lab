@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.wrangler/
+.next/
+.vite/
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+secrets*.json
