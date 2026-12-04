@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
-import {ClerkProvider, SignInButton, SignUpButton, UserButton, useAuth} from '@clerk/react';
+import {ClerkProvider, OrganizationSwitcher, SignInButton, SignUpButton, UserButton, useAuth} from '@clerk/react';
 type Post={id:string;title:string;body:string;image_key:string|null;created_at:string};
 async function api(path:string,init?:RequestInit){const r=await fetch(path,{cache:'no-store',...init});const data=await r.json();if(!r.ok) throw new Error(data.error||`HTTP ${r.status}`);return data;}
 function AuthPanel({refresh}:{refresh:()=>Promise<void>}){
@@ -8,7 +8,7 @@ function AuthPanel({refresh}:{refresh:()=>Promise<void>}){
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const form=e.currentTarget;setBusy(true);setMessage('');try{const token=await getToken();if(!token) throw new Error('Sign in first');await api('/api/posts',{method:'POST',headers:{Authorization:`Bearer ${token}`},body:new FormData(form)});form.reset();setMessage('Saved to D1 / R2.');await refresh();}catch(e){setMessage(String(e));}finally{setBusy(false);}}
  if(!isLoaded)return <p>Loading Clerk…</p>;
  if(!isSignedIn)return <><p>Sign in to publish a public test article.</p><div className="actions"><SignInButton mode="modal"><button>Sign in</button></SignInButton><SignUpButton mode="modal"><button className="secondary">Sign up</button></SignUpButton></div></>;
- return <><div className="actions"><UserButton/><strong>Authenticated</strong></div><form onSubmit={submit}><label>Title<input name="title" required maxLength={120}/></label><label>Article<textarea name="body" required maxLength={5000} rows={4}/></label><label>Image (optional, max 2 MiB)<input name="image" type="file" accept="image/png,image/jpeg,image/webp"/></label><button disabled={busy}>{busy?'Saving…':'Publish article'}</button></form><p role="status">{message}</p></>;
+ return <><div className="actions"><UserButton/><OrganizationSwitcher/><strong>Authenticated</strong></div><form onSubmit={submit}><label>Title<input name="title" required maxLength={120}/></label><label>Article<textarea name="body" required maxLength={5000} rows={4}/></label><label>Image (optional, max 2 MiB)<input name="image" type="file" accept="image/png,image/jpeg,image/webp"/></label><button disabled={busy}>{busy?'Saving…':'Publish article'}</button></form><p role="status">{message}</p></>;
 }
 export default function Lab(){const [key,setKey]=useState('');const [config,setConfig]=useState('Loading Clerk…');const [posts,setPosts]=useState<Post[]>([]);const [db,setDb]=useState('Not checked');const [result,setResult]=useState<Record<string,unknown>>({});
  async function refresh(){try{const d=await api('/api/posts');setPosts(d.posts);setDb(`D1 connected · ${d.posts.length} articles`);}catch(e){setDb(String(e));}}
